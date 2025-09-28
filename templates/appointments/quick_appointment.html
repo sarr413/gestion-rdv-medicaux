@@ -1,0 +1,379 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Rendez-vous rapide - RV{% endblock %}
+
+{% block dashboard_content %}
+<div class="page-header mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'core:dashboard' %}">Tableau de bord</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'appointments:appointment_list' %}">Rendez-vous</a></li>
+            <li class="breadcrumb-item active">Rendez-vous rapide</li>
+        </ol>
+    </nav>
+    <h2 class="page-title">
+        <i class="fas fa-bolt text-warning"></i>
+        Rendez-vous rapide
+    </h2>
+    <p class="text-muted">Créez rapidement un nouveau rendez-vous avec les informations essentielles.</p>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-zap"></i> Création rapide
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post" class="needs-validation" novalidate>
+                    {% csrf_token %}
+                    
+                    <!-- Patient -->
+                    <div class="form-group mb-4">
+                        <label for="{{ form.patient.id_for_label }}" class="form-label">
+                            <i class="fas fa-user text-primary"></i>
+                            {{ form.patient.label }} <span class="text-danger">*</span>
+                        </label>
+                        {{ form.patient }}
+                        {% if form.patient.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.patient.errors.0 }}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">
+                            <i class="fas fa-info-circle"></i>
+                            Sélectionnez le patient pour ce rendez-vous.
+                        </div>
+                    </div>
+                    
+                    <!-- Date et Heure en ligne -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="{{ form.date_rdv.id_for_label }}" class="form-label">
+                                    <i class="fas fa-calendar text-success"></i>
+                                    {{ form.date_rdv.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.date_rdv }}
+                                {% if form.date_rdv.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.date_rdv.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="{{ form.heure_rdv.id_for_label }}" class="form-label">
+                                    <i class="fas fa-clock text-info"></i>
+                                    {{ form.heure_rdv.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.heure_rdv }}
+                                {% if form.heure_rdv.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.heure_rdv.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Motif -->
+                    <div class="form-group mb-4">
+                        <label for="{{ form.motif.id_for_label }}" class="form-label">
+                            <i class="fas fa-clipboard-list text-secondary"></i>
+                            {{ form.motif.label }}
+                        </label>
+                        {{ form.motif }}
+                        {% if form.motif.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.motif.errors.0 }}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">
+                            <i class="fas fa-lightbulb"></i>
+                            Décrivez brièvement le motif de la consultation (optionnel).
+                        </div>
+                    </div>
+                    
+                    <!-- Boutons d'action -->
+                    <div class="form-actions d-flex justify-content-between">
+                        <div>
+                            <button type="submit" class="btn btn-warning btn-lg">
+                                <i class="fas fa-bolt"></i> Créer rapidement
+                            </button>
+                            <a href="{% url 'appointments:appointment_create' %}" class="btn btn-outline-primary ms-2">
+                                <i class="fas fa-cog"></i> Mode avancé
+                            </a>
+                        </div>
+                        <div>
+                            <a href="{% url 'appointments:appointment_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Annuler
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- Aide -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="fas fa-question-circle"></i> Mode rapide
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>Création simplifiée</strong><br>
+                    Ce mode ne demande que les informations essentielles. Les autres paramètres seront définis automatiquement.
+                </div>
+                
+                <div class="help-item mb-3">
+                    <h6 class="text-warning">Paramètres automatiques</h6>
+                    <ul class="small text-muted">
+                        <li><strong>Type :</strong> Consultation</li>
+                        <li><strong>Durée :</strong> 30 minutes</li>
+                        <li><strong>Statut :</strong> Planifié</li>
+                    </ul>
+                </div>
+                
+                <div class="help-item">
+                    <h6 class="text-primary">Besoin de plus d'options ?</h6>
+                    <p class="small text-muted">
+                        Utilisez le <strong>mode avancé</strong> pour définir tous les paramètres du rendez-vous.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Créneaux suggérés -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="fas fa-clock"></i> Créneaux populaires
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="quick-times">
+                    <div class="time-slot-quick" onclick="setQuickTime('09:00')">
+                        <i class="fas fa-sun text-warning"></i> 09:00
+                    </div>
+                    <div class="time-slot-quick" onclick="setQuickTime('10:30')">
+                        <i class="fas fa-sun text-warning"></i> 10:30
+                    </div>
+                    <div class="time-slot-quick" onclick="setQuickTime('14:00')">
+                        <i class="fas fa-sun text-info"></i> 14:00
+                    </div>
+                    <div class="time-slot-quick" onclick="setQuickTime('15:30')">
+                        <i class="fas fa-sun text-info"></i> 15:30
+                    </div>
+                    <div class="time-slot-quick" onclick="setQuickTime('17:00')">
+                        <i class="fas fa-moon text-secondary"></i> 17:00
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Actions rapides -->
+        <div class="card">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="fas fa-calendar-plus"></i> Dates rapides
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <button type="button" class="btn btn-outline-success btn-sm" onclick="setQuickDate('today')">
+                        <i class="fas fa-calendar-day"></i> Aujourd'hui
+                    </button>
+                    <button type="button" class="btn btn-outline-primary btn-sm" onclick="setQuickDate('tomorrow')">
+                        <i class="fas fa-calendar-plus"></i> Demain
+                    </button>
+                    <button type="button" class="btn btn-outline-info btn-sm" onclick="setQuickDate('next_week')">
+                        <i class="fas fa-calendar-week"></i> Lundi prochain
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.time-slot-quick {
+    display: inline-block;
+    padding: 0.75rem 1rem;
+    margin: 0.25rem;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border: 2px solid #dee2e6;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 500;
+    text-align: center;
+    min-width: 80px;
+}
+
+.time-slot-quick:hover {
+    background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+    border-color: #ffc107;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(255, 193, 7, 0.3);
+}
+
+.time-slot-quick.selected {
+    background: linear-gradient(135deg, #ffc107 0%, #ffb300 100%);
+    color: white;
+    border-color: #ffc107;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 193, 7, 0.4);
+}
+
+.quick-times {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: center;
+}
+
+.help-item h6 {
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+}
+
+.card-header.bg-warning {
+    background: linear-gradient(135deg, #ffc107 0%, #ffb300 100%) !important;
+}
+
+.form-label i {
+    margin-right: 0.5rem;
+}
+
+.form-text i {
+    margin-right: 0.25rem;
+}
+
+.btn-warning.btn-lg {
+    background: linear-gradient(135deg, #ffc107 0%, #ffb300 100%);
+    border: none;
+    box-shadow: 0 4px 12px rgba(255, 193, 7, 0.3);
+    transition: all 0.3s ease;
+}
+
+.btn-warning.btn-lg:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(255, 193, 7, 0.4);
+}
+
+.alert-info {
+    background: linear-gradient(135deg, #d1ecf1 0%, #bee5eb 100%);
+    border-color: #17a2b8;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function setQuickTime(time) {
+    const timeInput = document.querySelector('input[name="heure_rdv"]');
+    if (timeInput) {
+        timeInput.value = time;
+        
+        // Mettre à jour l'apparence des créneaux
+        document.querySelectorAll('.time-slot-quick').forEach(slot => {
+            slot.classList.remove('selected');
+        });
+        event.target.classList.add('selected');
+        
+        // Animation de confirmation
+        event.target.style.transform = 'scale(1.1)';
+        setTimeout(() => {
+            event.target.style.transform = 'translateY(-2px)';
+        }, 200);
+    }
+}
+
+function setQuickDate(type) {
+    const dateInput = document.querySelector('input[name="date_rdv"]');
+    if (dateInput) {
+        const today = new Date();
+        let targetDate = new Date();
+        
+        switch(type) {
+            case 'today':
+                targetDate = today;
+                break;
+            case 'tomorrow':
+                targetDate.setDate(today.getDate() + 1);
+                break;
+            case 'next_week':
+                // Prochain lundi
+                const daysUntilMonday = (8 - today.getDay()) % 7 || 7;
+                targetDate.setDate(today.getDate() + daysUntilMonday);
+                break;
+        }
+        
+        const formattedDate = targetDate.toISOString().split('T')[0];
+        dateInput.value = formattedDate;
+        
+        // Animation de confirmation
+        const button = event.target;
+        const originalText = button.innerHTML;
+        button.innerHTML = '<i class="fas fa-check"></i> Sélectionné';
+        button.classList.add('btn-success');
+        button.classList.remove('btn-outline-success', 'btn-outline-primary', 'btn-outline-info');
+        
+        setTimeout(() => {
+            button.innerHTML = originalText;
+            button.classList.remove('btn-success');
+            button.classList.add(type === 'today' ? 'btn-outline-success' : 
+                               type === 'tomorrow' ? 'btn-outline-primary' : 'btn-outline-info');
+        }, 1500);
+    }
+}
+
+// Validation du formulaire avec animations
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('.needs-validation');
+    if (form) {
+        form.addEventListener('submit', function(event) {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+                
+                // Animation d'erreur
+                form.classList.add('shake');
+                setTimeout(() => {
+                    form.classList.remove('shake');
+                }, 600);
+            } else {
+                // Animation de succès
+                const submitBtn = form.querySelector('button[type="submit"]');
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Création...';
+                submitBtn.disabled = true;
+            }
+            form.classList.add('was-validated');
+        });
+    }
+});
+
+// Animation shake pour les erreurs
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes shake {
+        0%, 20%, 40%, 60%, 80% { transform: translateX(0); }
+        10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+    }
+    .shake { animation: shake 0.6s; }
+`;
+document.head.appendChild(style);
+</script>
+{% endblock %}

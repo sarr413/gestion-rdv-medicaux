@@ -1,0 +1,363 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+
+{% block title %}{{ title }} - RV{% endblock %}
+
+{% block dashboard_content %}
+<div class="page-header mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'core:dashboard' %}">Tableau de bord</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'appointments:appointment_list' %}">Rendez-vous</a></li>
+            <li class="breadcrumb-item active">{{ title }}</li>
+        </ol>
+    </nav>
+    <h2 class="page-title">{{ title }}</h2>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-calendar-plus"></i> Informations du rendez-vous
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post" class="needs-validation" novalidate>
+                    {% csrf_token %}
+                    
+                    <!-- Patient -->
+                    <div class="form-group mb-3">
+                        <label for="{{ form.patient.id_for_label }}" class="form-label">
+                            {{ form.patient.label }} <span class="text-danger">*</span>
+                        </label>
+                        {{ form.patient }}
+                        {% if form.patient.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.patient.errors.0 }}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">
+                            Sélectionnez le patient pour ce rendez-vous.
+                        </div>
+                    </div>
+                    
+                    <!-- Date et Heure -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="{{ form.date_rdv.id_for_label }}" class="form-label">
+                                    {{ form.date_rdv.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.date_rdv }}
+                                {% if form.date_rdv.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.date_rdv.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="{{ form.heure_rdv.id_for_label }}" class="form-label">
+                                    {{ form.heure_rdv.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.heure_rdv }}
+                                {% if form.heure_rdv.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.heure_rdv.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Type et Durée -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="{{ form.type_rdv.id_for_label }}" class="form-label">
+                                    {{ form.type_rdv.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.type_rdv }}
+                                {% if form.type_rdv.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.type_rdv.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="{{ form.duree.id_for_label }}" class="form-label">
+                                    {{ form.duree.label }}
+                                </label>
+                                <div class="input-group">
+                                    {{ form.duree }}
+                                    <span class="input-group-text">minutes</span>
+                                </div>
+                                {% if form.duree.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.duree.errors.0 }}
+                                    </div>
+                                {% endif %}
+                                <div class="form-text">
+                                    Durée estimée du rendez-vous (par défaut: 30 min).
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Statut -->
+                    <div class="form-group mb-3">
+                        <label for="{{ form.status.id_for_label }}" class="form-label">
+                            {{ form.status.label }}
+                        </label>
+                        {{ form.status }}
+                        {% if form.status.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.status.errors.0 }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Motif -->
+                    <div class="form-group mb-3">
+                        <label for="{{ form.motif.id_for_label }}" class="form-label">
+                            {{ form.motif.label }}
+                        </label>
+                        {{ form.motif }}
+                        {% if form.motif.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.motif.errors.0 }}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">
+                            Décrivez brièvement le motif de la consultation.
+                        </div>
+                    </div>
+                    
+                    <!-- Notes -->
+                    <div class="form-group mb-4">
+                        <label for="{{ form.notes.id_for_label }}" class="form-label">
+                            {{ form.notes.label }}
+                        </label>
+                        {{ form.notes }}
+                        {% if form.notes.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.notes.errors.0 }}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">
+                            Notes additionnelles, préparation nécessaire, etc.
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Enregistrer
+                        </button>
+                        <a href="{% url 'appointments:appointment_list' %}" class="btn btn-secondary ms-2">
+                            <i class="fas fa-times"></i> Annuler
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="fas fa-info-circle"></i> Aide
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="help-item mb-3">
+                    <h6 class="text-primary">Champs obligatoires</h6>
+                    <p class="small text-muted">
+                        Patient, date, heure et type de rendez-vous sont obligatoires.
+                    </p>
+                </div>
+                
+                <div class="help-item mb-3">
+                    <h6 class="text-primary">Types de rendez-vous</h6>
+                    <ul class="small text-muted">
+                        <li><strong>Consultation :</strong> Première visite ou consultation générale</li>
+                        <li><strong>Contrôle :</strong> Suivi médical régulier</li>
+                        <li><strong>Urgence :</strong> Consultation urgente</li>
+                        <li><strong>Suivi :</strong> Suivi post-traitement</li>
+                    </ul>
+                </div>
+                
+                <div class="help-item mb-3">
+                    <h6 class="text-primary">Durée</h6>
+                    <p class="small text-muted">
+                        La durée par défaut est de 30 minutes. Ajustez selon le type de consultation.
+                    </p>
+                </div>
+                
+                <div class="help-item">
+                    <h6 class="text-primary">Statut</h6>
+                    <p class="small text-muted">
+                        Le statut par défaut est "Planifié". Vous pourrez le modifier ultérieurement.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Créneaux suggérés -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="fas fa-clock"></i> Créneaux suggérés
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="suggested-times">
+                    <div class="time-slot" onclick="setTime('09:00')">
+                        <i class="fas fa-clock"></i> 09:00
+                    </div>
+                    <div class="time-slot" onclick="setTime('10:00')">
+                        <i class="fas fa-clock"></i> 10:00
+                    </div>
+                    <div class="time-slot" onclick="setTime('11:00')">
+                        <i class="fas fa-clock"></i> 11:00
+                    </div>
+                    <div class="time-slot" onclick="setTime('14:00')">
+                        <i class="fas fa-clock"></i> 14:00
+                    </div>
+                    <div class="time-slot" onclick="setTime('15:00')">
+                        <i class="fas fa-clock"></i> 15:00
+                    </div>
+                    <div class="time-slot" onclick="setTime('16:00')">
+                        <i class="fas fa-clock"></i> 16:00
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Actions rapides -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="fas fa-bolt"></i> Actions rapides
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <button type="button" class="btn btn-outline-primary btn-sm" onclick="setToday()">
+                        <i class="fas fa-calendar-day"></i> Aujourd'hui
+                    </button>
+                    <button type="button" class="btn btn-outline-primary btn-sm" onclick="setTomorrow()">
+                        <i class="fas fa-calendar-plus"></i> Demain
+                    </button>
+                    <button type="button" class="btn btn-outline-primary btn-sm" onclick="setNextWeek()">
+                        <i class="fas fa-calendar-week"></i> Semaine prochaine
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.time-slot {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    margin: 0.25rem;
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 0.375rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.9rem;
+}
+
+.time-slot:hover {
+    background: #e9ecef;
+    border-color: #adb5bd;
+}
+
+.time-slot.selected {
+    background: #007bff;
+    color: white;
+    border-color: #007bff;
+}
+
+.help-item h6 {
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+}
+
+.suggested-times {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function setTime(time) {
+    const timeInput = document.querySelector('input[name="heure_rdv"]');
+    if (timeInput) {
+        timeInput.value = time;
+        
+        // Mettre à jour l'apparence des créneaux
+        document.querySelectorAll('.time-slot').forEach(slot => {
+            slot.classList.remove('selected');
+        });
+        event.target.classList.add('selected');
+    }
+}
+
+function setToday() {
+    const dateInput = document.querySelector('input[name="date_rdv"]');
+    if (dateInput) {
+        const today = new Date();
+        const formattedDate = today.toISOString().split('T')[0];
+        dateInput.value = formattedDate;
+    }
+}
+
+function setTomorrow() {
+    const dateInput = document.querySelector('input[name="date_rdv"]');
+    if (dateInput) {
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        const formattedDate = tomorrow.toISOString().split('T')[0];
+        dateInput.value = formattedDate;
+    }
+}
+
+function setNextWeek() {
+    const dateInput = document.querySelector('input[name="date_rdv"]');
+    if (dateInput) {
+        const nextWeek = new Date();
+        nextWeek.setDate(nextWeek.getDate() + 7);
+        const formattedDate = nextWeek.toISOString().split('T')[0];
+        dateInput.value = formattedDate;
+    }
+}
+
+// Validation du formulaire
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('.needs-validation');
+    if (form) {
+        form.addEventListener('submit', function(event) {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        });
+    }
+});
+</script>
+{% endblock %}

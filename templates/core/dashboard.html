@@ -1,0 +1,214 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Tableau de bord - RV{% endblock %}
+
+{% block dashboard_content %}
+<div class="dashboard-header">
+    <div class="welcome-section">
+        <h2 class="welcome-title">Bienvenu ! Docteur</h2>
+        <p class="welcome-subtitle">
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod 
+            tempor incididunt ut labore et dolore magna aliqua.
+        </p>
+    </div>
+</div>
+
+<div class="dashboard-stats">
+    <h3 class="section-title">Rendez-vous</h3>
+    
+    <div class="row g-4 mb-5">
+        <!-- Carte Rendez-vous -->
+        <div class="col-lg-3 col-md-6">
+            <div class="stat-card stat-card-primary">
+                <div class="stat-card-body">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">{{ total_appointments }}</div>
+                        <div class="stat-label">Liste des Rendez-vous</div>
+                    </div>
+                </div>
+                <div class="stat-card-footer">
+                    <a href="{% url 'appointments:appointment_list' %}" class="btn btn-primary btn-sm">
+                        Voir tous
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Carte Patients -->
+        <div class="col-lg-3 col-md-6">
+            <div class="stat-card stat-card-success">
+                <div class="stat-card-body">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">{{ total_patients }}</div>
+                        <div class="stat-label">Liste des Patients</div>
+                    </div>
+                </div>
+                <div class="stat-card-footer">
+                    <a href="{% url 'patients:patient_list' %}" class="btn btn-success btn-sm">
+                        Voir tous
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Carte Rendez-vous (version sombre) -->
+        <div class="col-lg-3 col-md-6">
+            <div class="stat-card stat-card-dark">
+                <div class="stat-card-body">
+                    <div class="stat-icon">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">{{ total_appointments }}</div>
+                        <div class="stat-label">Liste des Rendez-vous</div>
+                    </div>
+                </div>
+                <div class="stat-card-footer">
+                    <a href="{% url 'appointments:appointment_list' %}" class="btn btn-dark btn-sm">
+                        Voir tous
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Carte Patients (version claire) -->
+        <div class="col-lg-3 col-md-6">
+            <div class="stat-card stat-card-light">
+                <div class="stat-card-body">
+                    <div class="stat-icon">
+                        <i class="fas fa-user-friends"></i>
+                    </div>
+                    <div class="stat-content">
+                        <div class="stat-number">{{ total_patients }}</div>
+                        <div class="stat-label">Liste des Patients</div>
+                    </div>
+                </div>
+                <div class="stat-card-footer">
+                    <a href="{% url 'patients:patient_list' %}" class="btn btn-light btn-sm">
+                        Voir tous
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Rendez-vous du jour -->
+<div class="today-appointments">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="section-title mb-0">Mes Rendez-vous</h3>
+        <div class="section-actions">
+            <a href="{% url 'appointments:quick_appointment' %}" class="btn btn-primary btn-sm">
+                <i class="fas fa-plus"></i> Nouveau RDV
+            </a>
+            <a href="{% url 'appointments:appointment_list' %}" class="btn btn-outline-primary btn-sm ms-2">
+                Voir tous
+            </a>
+        </div>
+    </div>
+    
+    {% if today_appointments %}
+        <div class="appointments-list">
+            {% for appointment in today_appointments %}
+                <div class="appointment-item">
+                    <div class="appointment-time">
+                        <div class="time">{{ appointment.heure_rdv|time:"H:i" }}</div>
+                        <div class="date">Aujourd'hui</div>
+                    </div>
+                    
+                    <div class="appointment-info">
+                        <div class="patient-info">
+                            <div class="patient-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="patient-details">
+                                <h6 class="patient-name">{{ appointment.patient.full_name }}</h6>
+                                <small class="appointment-type">{{ appointment.get_type_rdv_display }}</small>
+                            </div>
+                        </div>
+                        
+                        {% if appointment.motif %}
+                            <div class="appointment-reason">
+                                <small class="text-muted">{{ appointment.motif|truncatechars:50 }}</small>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="appointment-status">
+                        <span class="badge bg-{{ appointment.status_color }}">
+                            {{ appointment.get_status_display }}
+                        </span>
+                    </div>
+                    
+                    <div class="appointment-actions">
+                        <a href="{% url 'appointments:appointment_detail' appointment.pk %}" 
+                           class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">
+                <i class="fas fa-calendar-times"></i>
+            </div>
+            <h5>Aucun rendez-vous aujourd'hui</h5>
+            <p class="text-muted">Vous n'avez aucun rendez-vous prévu pour aujourd'hui.</p>
+            <a href="{% url 'appointments:appointment_create' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Planifier un rendez-vous
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Actions rapides -->
+<div class="quick-actions mt-5">
+    <h3 class="section-title">Actions rapides</h3>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <a href="{% url 'appointments:appointment_create' %}" class="quick-action-card">
+                <div class="quick-action-icon">
+                    <i class="fas fa-calendar-plus"></i>
+                </div>
+                <div class="quick-action-content">
+                    <h6>Nouveau Rendez-vous</h6>
+                    <small>Planifier un nouveau rendez-vous</small>
+                </div>
+            </a>
+        </div>
+        
+        <div class="col-md-4">
+            <a href="{% url 'patients:patient_create' %}" class="quick-action-card">
+                <div class="quick-action-icon">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <div class="quick-action-content">
+                    <h6>Nouveau Patient</h6>
+                    <small>Ajouter un nouveau patient</small>
+                </div>
+            </a>
+        </div>
+        
+        <div class="col-md-4">
+            <a href="{% url 'appointments:appointment_list' %}?date=today" class="quick-action-card">
+                <div class="quick-action-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="quick-action-content">
+                    <h6>RDV du jour</h6>
+                    <small>Voir les rendez-vous d'aujourd'hui</small>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

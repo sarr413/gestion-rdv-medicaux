@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <h2 class="text-white mb-0">RV</h2>
+            </div>
+        </div>
+        
+        <div class="user-profile">
+            <div class="profile-img">
+                <div class="default-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+            </div>
+            <div class="profile-info">
+                <h6 class="text-white mb-0">{{ user.get_full_name|default:user.username }}</h6>
+                <small class="text-light">{{ user.profile.specialite|default:"Docteur" }}</small>
+            </div>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" 
+                       href="{% url 'core:dashboard' %}">
+                        <i class="fas fa-home"></i>
+                        Accueil
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if 'appointments' in request.resolver_match.namespace %}active{% endif %}" 
+                       href="{% url 'appointments:appointment_list' %}">
+                        <i class="fas fa-calendar-alt"></i>
+                        Mes rendez-vous
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if 'patients' in request.resolver_match.namespace %}active{% endif %}" 
+                       href="{% url 'patients:patient_list' %}">
+                        <i class="fas fa-users"></i>
+                        Mes Patients
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if 'accounts' in request.resolver_match.namespace %}active{% endif %}" 
+                       href="{% url 'accounts:profile' %}">
+                        <i class="fas fa-user-cog"></i>
+                        Mon compte
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <a href="{% url 'logout' %}" class="btn btn-outline-light btn-sm w-100">
+                <i class="fas fa-sign-out-alt"></i>
+                Déconnexion
+            </a>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Navigation -->
+        <nav class="top-nav">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="search-bar">
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-0">
+                            <i class="fas fa-search text-muted"></i>
+                        </span>
+                        <input type="text" class="form-control border-0" placeholder="Rechercher...">
+                    </div>
+                </div>
+                
+                <div class="user-actions">
+                    <div class="dropdown">
+                        <button class="btn btn-link text-dark dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <div class="notification-icon">
+                                <i class="fas fa-bell"></i>
+                                <span class="badge bg-danger">3</span>
+                            </div>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="#">Nouveau rendez-vous</a></li>
+                            <li><a class="dropdown-item" href="#">Rappel patient</a></li>
+                            <li><a class="dropdown-item" href="#">Consultation terminée</a></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="user-avatar ms-3">
+                        <a href="{% url 'accounts:profile' %}" class="text-decoration-none" title="Mon profil">
+                            <div class="default-avatar-sm">
+                                <i class="fas fa-user"></i>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+        
+        <!-- Page Content -->
+        <div class="page-content">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+            
+            {% block dashboard_content %}{% endblock %}
+        </div>
+    </div>
+</div>
+
+<!-- CSS pour l'avatar cliquable -->
+<style>
+.user-avatar a:hover .default-avatar-sm {
+    background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+    transform: scale(1.1);
+    transition: all 0.3s ease;
+}
+
+.default-avatar-sm {
+    transition: all 0.3s ease;
+}
+</style>
+{% endblock %}

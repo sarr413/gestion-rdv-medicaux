@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Connexion - RV{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="container">
+        <div class="row justify-content-center align-items-center min-vh-100">
+            <div class="col-lg-5 col-md-7">
+                <div class="auth-card">
+                    <div class="auth-header">
+                        <div class="text-center mb-4">
+                            <div class="logo-home mx-auto mb-3">
+                                <span class="logo-text">RV</span>
+                            </div>
+                        </div>
+                        <h2 class="auth-title">Se connecter</h2>
+                    </div>
+                    
+                    <div class="auth-body">
+                        <form method="post" class="auth-form">
+                            {% csrf_token %}
+                            
+                            {% if form.errors %}
+                                <div class="alert alert-danger">
+                                    {% for field, errors in form.errors.items %}
+                                        {% for error in errors %}
+                                            <div>{{ error }}</div>
+                                        {% endfor %}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            
+                            <div class="form-group mb-3">
+                                <input type="text" name="username" class="form-control auth-input" 
+                                       placeholder="Nom d'utilisateur" required value="{{ form.username.value|default:'' }}">
+                            </div>
+                            
+                            <div class="form-group mb-4">
+                                <input type="password" name="password" class="form-control auth-input" 
+                                       placeholder="Mot de passe" required>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary btn-lg w-100 auth-btn">
+                                Se connecter
+                            </button>
+                        </form>
+                        
+                        <div class="auth-footer mt-4">
+                            <p class="text-center text-muted">
+                                Pas encore de compte ? Contactez l'administrateur.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

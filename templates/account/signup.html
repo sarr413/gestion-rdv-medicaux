@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}S'inscrire - RV{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'core:home' %}">
+                <div class="logo-home">
+                    <span class="logo-text">RV</span>
+                </div>
+            </a>
+            
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="{% url 'core:home' %}">ACCUEIL</a>
+                <a class="nav-link" href="#features">MES RENDEZ-VOUS</a>
+                <a class="nav-link" href="#contact">MON COMPTE</a>
+                <a class="btn btn-primary ms-3" href="{% url 'account_login' %}">Se connecter</a>
+                <a class="btn btn-outline-dark ms-2" href="{% url 'account_signup' %}">Déconnexion</a>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Signup Form -->
+    <div class="auth-content">
+        <div class="container">
+            <div class="row justify-content-center align-items-center min-vh-100">
+                <div class="col-lg-5 col-md-7">
+                    <div class="auth-card">
+                        <div class="auth-header">
+                            <h2 class="auth-title">S'inscrire</h2>
+                        </div>
+                        
+                        <div class="auth-body">
+                            <form method="post" class="auth-form">
+                                {% csrf_token %}
+                                
+                                <div class="form-group mb-3">
+                                    <input type="text" name="first_name" class="form-control auth-input" 
+                                           placeholder="Entrer votre nom" required>
+                                </div>
+                                
+                                <div class="form-group mb-3">
+                                    <input type="text" name="last_name" class="form-control auth-input" 
+                                           placeholder="Entrer votre prénom" required>
+                                </div>
+                                
+                                <div class="form-group mb-3">
+                                    <input type="email" name="email" class="form-control auth-input" 
+                                           placeholder="Entrer votre adresse mail" required>
+                                </div>
+                                
+                                <div class="form-group mb-4">
+                                    <input type="password" name="password1" class="form-control auth-input" 
+                                           placeholder="Entrer votre mot de passe" required>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary btn-lg w-100 auth-btn">
+                                    S'inscrire
+                                </button>
+                            </form>
+                            
+                            <!-- Google OAuth -->
+                            <div class="divider">
+                                <span>ou</span>
+                            </div>
+                            
+                            <a href="{% url 'socialaccount_signup' 'google' %}" class="btn btn-dark btn-lg w-100 google-btn">
+                                <i class="fab fa-google me-2"></i>
+                                Continuer avec Google
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Decorative Wave -->
+                <div class="auth-decoration">
+                    <div class="wave-left"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

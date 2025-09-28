@@ -1,0 +1,279 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+
+{% block title %}{{ title }} - RV{% endblock %}
+
+{% block dashboard_content %}
+<div class="page-header mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'core:dashboard' %}">Tableau de bord</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'patients:patient_list' %}">Patients</a></li>
+            <li class="breadcrumb-item active">{{ title }}</li>
+        </ol>
+    </nav>
+    <h2 class="page-title">{{ title }}</h2>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-user"></i> Informations du patient
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post" class="needs-validation" novalidate>
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="{{ form.nom.id_for_label }}" class="form-label">
+                                    {{ form.nom.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.nom }}
+                                {% if form.nom.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.nom.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="{{ form.prenom.id_for_label }}" class="form-label">
+                                    {{ form.prenom.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.prenom }}
+                                {% if form.prenom.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.prenom.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="{{ form.date_naissance.id_for_label }}" class="form-label">
+                                    {{ form.date_naissance.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.date_naissance }}
+                                {% if form.date_naissance.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.date_naissance.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="{{ form.sexe.id_for_label }}" class="form-label">
+                                    {{ form.sexe.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.sexe }}
+                                {% if form.sexe.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.sexe.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="{{ form.telephone.id_for_label }}" class="form-label">
+                                    {{ form.telephone.label }} <span class="text-danger">*</span>
+                                </label>
+                                {{ form.telephone }}
+                                {% if form.telephone.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.telephone.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="{{ form.email.id_for_label }}" class="form-label">
+                                    {{ form.email.label }}
+                                </label>
+                                {{ form.email }}
+                                {% if form.email.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.email.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group mb-3">
+                        <label for="{{ form.adresse.id_for_label }}" class="form-label">
+                            {{ form.adresse.label }}
+                        </label>
+                        {{ form.adresse }}
+                        {% if form.adresse.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.adresse.errors.0 }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group mb-3">
+                        <label for="{{ form.profession.id_for_label }}" class="form-label">
+                            {{ form.profession.label }}
+                        </label>
+                        {{ form.profession }}
+                        {% if form.profession.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.profession.errors.0 }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <h6 class="text-muted mb-3">Personne à contacter en cas d'urgence</h6>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="{{ form.personne_contact.id_for_label }}" class="form-label">
+                                    {{ form.personne_contact.label }}
+                                </label>
+                                {{ form.personne_contact }}
+                                {% if form.personne_contact.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.personne_contact.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <label for="{{ form.telephone_contact.id_for_label }}" class="form-label">
+                                    {{ form.telephone_contact.label }}
+                                </label>
+                                {{ form.telephone_contact }}
+                                {% if form.telephone_contact.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.telephone_contact.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group mb-4">
+                        <label for="{{ form.notes_medicales.id_for_label }}" class="form-label">
+                            {{ form.notes_medicales.label }}
+                        </label>
+                        {{ form.notes_medicales }}
+                        {% if form.notes_medicales.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.notes_medicales.errors.0 }}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">
+                            Allergies, antécédents médicaux, traitements en cours, etc.
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Enregistrer
+                        </button>
+                        <a href="{% url 'patients:patient_list' %}" class="btn btn-secondary ms-2">
+                            <i class="fas fa-times"></i> Annuler
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="fas fa-info-circle"></i> Aide
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="help-item mb-3">
+                    <h6 class="text-primary">Champs obligatoires</h6>
+                    <p class="small text-muted">
+                        Les champs marqués d'un astérisque (*) sont obligatoires pour créer un patient.
+                    </p>
+                </div>
+                
+                <div class="help-item mb-3">
+                    <h6 class="text-primary">Date de naissance</h6>
+                    <p class="small text-muted">
+                        L'âge du patient sera calculé automatiquement à partir de cette date.
+                    </p>
+                </div>
+                
+                <div class="help-item mb-3">
+                    <h6 class="text-primary">Notes médicales</h6>
+                    <p class="small text-muted">
+                        Utilisez ce champ pour noter les informations importantes : allergies, antécédents, traitements en cours.
+                    </p>
+                </div>
+                
+                <div class="help-item">
+                    <h6 class="text-primary">Contact d'urgence</h6>
+                    <p class="small text-muted">
+                        Ces informations sont utiles en cas d'urgence médicale.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        {% if form.instance.pk %}
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="fas fa-chart-line"></i> Statistiques
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="stat-item mb-2">
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Rendez-vous total :</span>
+                        <strong>{{ form.instance.rendez_vous.count }}</strong>
+                    </div>
+                </div>
+                <div class="stat-item mb-2">
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Dernière visite :</span>
+                        <strong>
+                            {% with form.instance.rendez_vous.first as last_rdv %}
+                                {% if last_rdv %}
+                                    {{ last_rdv.date_rdv|date:"d/m/Y" }}
+                                {% else %}
+                                    Aucune
+                                {% endif %}
+                            {% endwith %}
+                        </strong>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Patient depuis :</span>
+                        <strong>{{ form.instance.created_at|date:"d/m/Y" }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

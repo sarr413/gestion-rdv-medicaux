@@ -1,0 +1,44 @@
+# Fichiers Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.env
+.venv
+
+# Base de données SQLite
+*.sqlite3
+*.db
+
+# Fichiers de cache
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Fichiers de configuration
+.vscode/
+.idea/
+*.sublime-workspace
+*.sublime-project
+
+# Fichiers de dépendances
+node_modules/
+bower_components/
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+
+# Fichiers d'environnement
+.env
+
+# Base de données
+db.sqlite3
+
+# Environnement virtuel
+venv/

@@ -1,0 +1,272 @@
+{% extends 'base_dashboard.html' %}
+{% load static %}
+
+{% block title %}Mes Rendez-vous - RV{% endblock %}
+
+{% block dashboard_content %}
+<div class="page-header d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="page-title">Mes Rendez-vous</h2>
+        <p class="text-muted">Gérez vos rendez-vous et consultations</p>
+    </div>
+    <div>
+        <a href="{% url 'appointments:appointment_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Nouveau Rendez-vous
+        </a>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="fas fa-search"></i>
+                    </span>
+                    <input type="text" name="search" class="form-control" 
+                           placeholder="Rechercher patient ou motif..."
+                           value="{{ search }}">
+                </div>
+            </div>
+            <div class="col-md-2">
+                <select name="status" class="form-control">
+                    <option value="">Tous les statuts</option>
+                    {% for value, label in status_choices %}
+                        <option value="{{ value }}" {% if status == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="date" class="form-control">
+                    <option value="">Toutes les dates</option>
+                    <option value="today" {% if date_filter == 'today' %}selected{% endif %}>Aujourd'hui</option>
+                    <option value="week" {% if date_filter == 'week' %}selected{% endif %}>Cette semaine</option>
+                    <option value="month" {% if date_filter == 'month' %}selected{% endif %}>Ce mois</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-outline-primary">
+                    <i class="fas fa-filter"></i> Filtrer
+                </button>
+            </div>
+            <div class="col-md-2">
+                <a href="{% url 'appointments:appointment_list' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-times"></i> Effacer
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Appointments List -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-calendar-alt"></i> Liste des Rendez-vous
+            <span class="badge bg-primary ms-2">{{ appointments.paginator.count }}</span>
+        </h5>
+    </div>
+    <div class="card-body p-0">
+        {% if appointments %}
+            <div class="appointments-timeline">
+                {% for appointment in appointments %}
+                <div class="appointment-item {% if appointment.is_today %}today{% endif %} {% if appointment.is_past %}past{% endif %}">
+                    <div class="appointment-time">
+                        <div class="date">{{ appointment.date_rdv|date:"d" }}</div>
+                        <div class="month">{{ appointment.date_rdv|date:"M" }}</div>
+                        <div class="time">{{ appointment.heure_rdv|time:"H:i" }}</div>
+                    </div>
+                    
+                    <div class="appointment-content">
+                        <div class="appointment-header">
+                            <h6 class="patient-name">{{ appointment.patient.full_name }}</h6>
+                            <div class="appointment-meta">
+                                <span class="badge bg-{{ appointment.status_color }}">
+                                    {{ appointment.get_status_display }}
+                                </span>
+                                <span class="badge bg-secondary ms-1">
+                                    {{ appointment.get_type_rdv_display }}
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="appointment-details">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    {% if appointment.motif %}
+                                        <p class="motif mb-2">
+                                            <i class="fas fa-clipboard-list text-muted me-1"></i>
+                                            {{ appointment.motif }}
+                                        </p>
+                                    {% endif %}
+                                    
+                                    <div class="patient-info">
+                                        <small class="text-muted">
+                                            <i class="fas fa-phone me-1"></i>
+                                            {{ appointment.patient.telephone }}
+                                            {% if appointment.patient.email %}
+                                                | <i class="fas fa-envelope me-1"></i>
+                                                {{ appointment.patient.email }}
+                                            {% endif %}
+                                        </small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 text-end">
+                                    <div class="appointment-duration">
+                                        <i class="fas fa-clock text-muted me-1"></i>
+                                        {{ appointment.duree }} min
+                                    </div>
+                                    
+                                    {% if appointment.is_today %}
+                                        <div class="today-indicator">
+                                            <i class="fas fa-star text-warning"></i>
+                                            Aujourd'hui
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="appointment-actions">
+                        <div class="btn-group-vertical btn-group-sm">
+                            <a href="{% url 'appointments:appointment_detail' appointment.pk %}" 
+                               class="btn btn-outline-primary" title="Voir détails">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a href="{% url 'appointments:appointment_update' appointment.pk %}" 
+                               class="btn btn-outline-warning" title="Modifier">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            {% if appointment.status != 'termine' %}
+                                <button class="btn btn-outline-success btn-sm" 
+                                        onclick="updateStatus({{ appointment.pk }}, 'termine')" 
+                                        title="Marquer comme terminé">
+                                    <i class="fas fa-check"></i>
+                                </button>
+                            {% endif %}
+                            <a href="{% url 'appointments:appointment_delete' appointment.pk %}" 
+                               class="btn btn-outline-danger" title="Supprimer">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="fas fa-calendar-times"></i>
+                </div>
+                <h5>Aucun rendez-vous trouvé</h5>
+                {% if search or status or date_filter %}
+                    <p class="text-muted">Aucun rendez-vous ne correspond à vos critères de recherche.</p>
+                    <a href="{% url 'appointments:appointment_list' %}" class="btn btn-outline-primary">
+                        Voir tous les rendez-vous
+                    </a>
+                {% else %}
+                    <p class="text-muted">Vous n'avez pas encore planifié de rendez-vous.</p>
+                    <a href="{% url 'appointments:appointment_create' %}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Planifier votre premier rendez-vous
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+    
+    <!-- Pagination -->
+    {% if appointments.has_other_pages %}
+        <div class="card-footer">
+            <nav aria-label="Appointments pagination">
+                <ul class="pagination justify-content-center mb-0">
+                    {% if appointments.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page=1{% if search %}&search={{ search }}{% endif %}{% if status %}&status={{ status }}{% endif %}{% if date_filter %}&date={{ date_filter }}{% endif %}">
+                                <i class="fas fa-angle-double-left"></i>
+                            </a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ appointments.previous_page_number }}{% if search %}&search={{ search }}{% endif %}{% if status %}&status={{ status }}{% endif %}{% if date_filter %}&date={{ date_filter }}{% endif %}">
+                                <i class="fas fa-angle-left"></i>
+                            </a>
+                        </li>
+                    {% endif %}
+                    
+                    <li class="page-item active">
+                        <span class="page-link">
+                            Page {{ appointments.number }} sur {{ appointments.paginator.num_pages }}
+                        </span>
+                    </li>
+                    
+                    {% if appointments.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ appointments.next_page_number }}{% if search %}&search={{ search }}{% endif %}{% if status %}&status={{ status }}{% endif %}{% if date_filter %}&date={{ date_filter }}{% endif %}">
+                                <i class="fas fa-angle-right"></i>
+                            </a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ appointments.paginator.num_pages }}{% if search %}&search={{ search }}{% endif %}{% if status %}&status={{ status }}{% endif %}{% if date_filter %}&date={{ date_filter }}{% endif %}">
+                                <i class="fas fa-angle-double-right"></i>
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Quick Actions -->
+<div class="row mt-4">
+    <div class="col-md-4">
+        <a href="{% url 'appointments:quick_appointment' %}" class="quick-action-card">
+            <div class="quick-action-icon">
+                <i class="fas fa-plus"></i>
+            </div>
+            <div class="quick-action-content">
+                <h6>Rendez-vous rapide</h6>
+                <small>Créer rapidement un nouveau rendez-vous</small>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a href="{% url 'appointments:appointment_list' %}?date=today" class="quick-action-card">
+            <div class="quick-action-icon">
+                <i class="fas fa-calendar-day"></i>
+            </div>
+            <div class="quick-action-content">
+                <h6>Aujourd'hui</h6>
+                <small>Voir les rendez-vous d'aujourd'hui</small>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a href="{% url 'appointments:appointment_list' %}?date=week" class="quick-action-card">
+            <div class="quick-action-icon">
+                <i class="fas fa-calendar-week"></i>
+            </div>
+            <div class="quick-action-content">
+                <h6>Cette semaine</h6>
+                <small>Voir les rendez-vous de la semaine</small>
+            </div>
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function updateStatus(appointmentId, newStatus) {
+    if (confirm('Êtes-vous sûr de vouloir changer le statut de ce rendez-vous ?')) {
+        // This would typically make an AJAX request to update the status
+        // For now, we'll redirect to the update page
+        window.location.href = '/appointments/' + appointmentId + '/update/';
+    }
+}
+</script>
+{% endblock %}
